@@ -54,21 +54,21 @@ export function ProductList() {
   }
 
   return (
-    <div>
-      <form onSubmit={add} className='aling-items-center justify-center flex flex-col p-4 gap-2 rounded-sm mx-4 my-2'>
+    <div >
+      <form onSubmit={add} className='items-center justify-center p-4 gap-2 rounded-sm mx-4 my-2'>
         <input className='border border-gray-300 rounded-sm p-2' value={name} onChange={(e) => setName(e.target.value)} placeholder="Ad" />
         <input className='border border-gray-300 rounded-sm p-2' value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Qiymət" />
         <input className='border border-gray-300 rounded-sm p-2' value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Stok" />
         <button className='bg-green-400 text-white p-2 rounded-sm transition-all duration-300 hover:bg-green-600 hover:text-gray-100'>Əlavə et</button>
         {formError && <p className='text-red-500'>{formError}</p>}
       </form>
-
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Axtar..." />
+      <h1 className='p-2'>Axtar</h1>
+      <input className='mb-2 border border-gray-300 rounded-sm p-2' value={q} onChange={(e) => setQ(e.target.value)} placeholder="Axtar..." />
       {isLoading && <p>Yüklənir...</p>}
       {error && <p>Xəta baş verdi</p>}
-      <ul className=''>
+      <ul className="flex flex-col gap-2">
         {data?.items.map((p) => (
-          <li key={p.id} className='mx-4 rounded-sm p-3 bg-green-400'>
+          <li key={p.id} className="rounded-sm p-3 bg-green-400">
             {p.name} - ${p.price} (stok: {p.stock})
           </li>
         ))}
