@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { fetcher } from "@/lib/fetcher";
 
 type Product = { id: number; name: string; price: number; stock: number };
@@ -8,17 +8,20 @@ type Data = { items: Product[]; total: number };
 
 export function ProductList() {
   const [q, setQ] = useState("");
+  
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
   const [formError, setFormError] = useState("");
 
+  const { mutate: globalMutate } = useSWRConfig();
   const { data, error, isLoading, mutate } = useSWR<Data>(
     `/api/products?q=${encodeURIComponent(q)}`,
     fetcher
   );
 
   async function add(e: React.FormEvent) {
+    globalMutate("/api/reports");
     e.preventDefault();
     setFormError("");
     const body = { name, price: Number(price), stock: Number(stock) };

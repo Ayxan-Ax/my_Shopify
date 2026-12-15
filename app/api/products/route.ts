@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { productSchema } from "@/lib/validations";
+import { audit } from "@/lib/audit";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -29,5 +30,6 @@ export async function POST(req: Request) {
     );
   }
   const product = await prisma.product.create({ data: parsed.data });
+  await audit("CREATE", `Product:${product.id}`);
   return NextResponse.json(product, { status: 201 });
 }

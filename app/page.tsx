@@ -1,5 +1,6 @@
 import { StatsCards } from "@/components/StatsCards";
 import { ProductList } from "@/components/ProductList";
+import { ActivityFeed } from "@/components/ActivityFeed";
 
 export default function DashboardPage() {
   return (
@@ -8,6 +9,7 @@ export default function DashboardPage() {
         <h1 className="text-center p-2 bg-green-500 rounded-sm">Dashboard</h1>
         <StatsCards />
         <ProductList />
+        <ActivityFeed />
       </div>
     </main>
   );
