@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { productSchema } from "@/lib/validations";
+import { withErrorHandling } from "@/lib/api";
+import { audit } from "@/lib/audit";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -10,33 +12,32 @@ async function findProduct(params: Ctx["params"]) {
   return prisma.product.findUnique({ where: { id } });
 }
 
-export async function GET(_req: Request, { params }: Ctx) {
+const notFound = () =>
+  NextResponse.json({ error: "Tapılmadı" }, { status: 404 });
+
+export const GET = withErrorHandling(async (_req, { params }: Ctx) => {
   const product = await findProduct(params);
-  if (!product) return NextResponse.json({ error: "Tapılmadı" }, { status: 404 });
+  if (!product) return notFound();
   return NextResponse.json(product);
-}
+});
 
-export async function PUT(req: Request, { params }: Ctx) {
+export const PUT = withErrorHandling(async (req, { params }: Ctx) => {
   const product = await findProduct(params);
-  if (!product) return NextResponse.json({ error: "Tapılmadı" }, { status: 404 });
+  if (!product) return notFound();
 
-  const parsed = productSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Yanlış məlumat", issues: parsed.error.issues },
-      { status: 400 }
-    );
-  }
+  const data = productSchema.parse(await req.json());
   const updated = await prisma.product.update({
     where: { id: product.id },
-    data: parsed.data,
+    data,
   });
+  await audit("UPDATE", `Product:${product.id}`);
   return NextResponse.json(updated);
-}
+});
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export const DELETE = withErrorHandling(async (_req, { params }: Ctx) => {
   const product = await findProduct(params);
-  if (!product) return NextResponse.json({ error: "Tapılmadı" }, { status: 404 });
+  if (!product) return notFound();
   await prisma.product.delete({ where: { id: product.id } });
+  await audit("DELETE", `Product:${product.id}`);
   return new NextResponse(null, { status: 204 });
-}
+});

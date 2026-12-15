@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { productSchema } from "@/lib/validations";
+import { withErrorHandling } from "@/lib/api";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/rate-limit";
 
-export async function GET(req: Request) {
+export const GET = withErrorHandling(async (req) => {
   const { searchParams } = new URL(req.url);
   const page = Math.max(1, Number(searchParams.get("page") ?? 1));
   const limit = Math.min(50, Number(searchParams.get("limit") ?? 10));
@@ -19,17 +21,14 @@ export async function GET(req: Request) {
     prisma.product.count({ where }),
   ]);
   return NextResponse.json({ items, total, page, limit });
-}
+});
 
-export async function POST(req: Request) {
-  const parsed = productSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Yanlış məlumat", issues: parsed.error.issues },
-      { status: 400 }
-    );
-  }
-  const product = await prisma.product.create({ data: parsed.data });
+export const POST = withErrorHandling(async (req) => {
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
+  const data = productSchema.parse(await req.json());
+  const product = await prisma.product.create({ data });
   await audit("CREATE", `Product:${product.id}`);
   return NextResponse.json(product, { status: 201 });
-}
+});

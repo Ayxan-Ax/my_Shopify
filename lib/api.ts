@@ -15,9 +15,9 @@ export function handleError(err: unknown) {
   return NextResponse.json({ error: "Server xətası" }, { status: 500 });
 }
 
-type Handler<C> = (req: Request, ctx: C) => Promise<Response>;
-
-export function withErrorHandling<C = unknown>(handler: Handler<C>) {
+export function withErrorHandling<C = unknown>(
+  handler: (req: Request, ctx: C) => Promise<Response>
+) {
   return async (req: Request, ctx: C) => {
     try {
       return await handler(req, ctx);
