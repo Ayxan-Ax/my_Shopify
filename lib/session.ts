@@ -31,3 +31,21 @@ export async function getCurrentUser() {
     return null;
   }
 }
+
+export async function requireAuth() {
+  const user = await getCurrentUser();
+  if (!user) throw new AuthError("Giriş tələb olunur", 401);
+  return user;
+}
+
+export async function requireAdmin() {
+  const user = await requireAuth();
+  if (user.role !== "admin") throw new AuthError("İcazəniz yoxdur", 403);
+  return user;
+}
+
+export class AuthError extends Error {
+  constructor(message: string, public status: number) {
+    super(message);
+  }
+}

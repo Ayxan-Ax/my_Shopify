@@ -4,6 +4,7 @@ import { productSchema } from "@/lib/validations";
 import { withErrorHandling } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit";
+import { requireAdmin } from "@/lib/session";
 
 export const GET = withErrorHandling(async (req) => {
   const { searchParams } = new URL(req.url);
@@ -24,6 +25,7 @@ export const GET = withErrorHandling(async (req) => {
 });
 
 export const POST = withErrorHandling(async (req) => {
+  const admin = await requireAdmin();
   const limited = rateLimit(req);
   if (limited) return limited;
 

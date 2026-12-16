@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { ZodError } from "zod";
+import { AuthError } from "@/lib/session";
 
 export function handleError(err: unknown) {
+  if (err instanceof AuthError) {
+    return NextResponse.json({ error: err.message }, { status: err.status });
+  }
   if (err instanceof ZodError) {
     return NextResponse.json(
       { error: "Yanlış məlumat", issues: err.issues },

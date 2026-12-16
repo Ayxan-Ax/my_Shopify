@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { productSchema } from "@/lib/validations";
 import { withErrorHandling } from "@/lib/api";
 import { audit } from "@/lib/audit";
+import { requireAdmin } from "@/lib/session";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -22,6 +23,7 @@ export const GET = withErrorHandling(async (_req, { params }: Ctx) => {
 });
 
 export const PUT = withErrorHandling(async (req, { params }: Ctx) => {
+  const admin = await requireAdmin();
   const product = await findProduct(params);
   if (!product) return notFound();
 
@@ -35,6 +37,7 @@ export const PUT = withErrorHandling(async (req, { params }: Ctx) => {
 });
 
 export const DELETE = withErrorHandling(async (_req, { params }: Ctx) => {
+  const admin = await requireAdmin();
   const product = await findProduct(params);
   if (!product) return notFound();
   await prisma.product.delete({ where: { id: product.id } });

@@ -1,15 +1,16 @@
-import { StatsCards } from "@/components/StatsCards";
-import { ProductList } from "@/components/ProductList";
-import { ActivityFeed } from "@/components/ActivityFeed";
+import Link from "next/link";
 
-export default function DashboardPage() {
+export default function Home() {
   return (
-    <main className="bg-white text-black min-h-screen">
-      <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6">
-        <h1 className="text-center p-2 bg-green-500 rounded-sm">Dashboard</h1>
-        <StatsCards />
-        <ProductList />
-        <ActivityFeed />
+    <main className="min-h-screen flex flex-col items-center justify-center gap-4 bg-white text-black">
+      <h1 className="text-2xl font-bold">Enterprise E-Commerce Platform</h1>
+      <div className="flex gap-3">
+        <Link href="/login" className="bg-green-500 text-white px-4 py-2 rounded-sm hover:bg-green-600">
+          Daxil ol
+        </Link>
+        <Link href="/register" className="border border-gray-300 px-4 py-2 rounded-sm hover:bg-gray-100">
+          Qeydiyyat
+        </Link>
       </div>
     </main>
   );
