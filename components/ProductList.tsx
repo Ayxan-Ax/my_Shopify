@@ -134,39 +134,63 @@ export function ProductList() {
       {isLoading && <p className="text-gray-500">Yüklənir...</p>}
       {error && <p className="text-red-500">Xəta baş verdi</p>}
 
-<ul className="m-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ">
-  {groupedProducts.map((p) => (
-    <li
-      key={p.key}
-      className="border border-green-600 rounded-sm overflow-hidden flex flex-col"
-    >
-      {/* Yaşıl fonlu, alt-alta şəffaflaşan başlıq hissəsi */}
-      <div className="bg-green-500 p-3 flex flex-col items-center justify-center leading-tight select-none">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <span
-            key={i}
-            className="text-white font-bold text-xl tracking-wide"
-            style={{ opacity: Math.max(0.15, 1 - i * 0.16) }}
-          >
-            {p.name}
-          </span>
-        ))}
-      </div>
+<ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+  {groupedProducts.map((p) => {
+    const outOfStock = p.totalStock === 0;
 
-      <div className="p-3 bg-white flex flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-bold text-xl text-black">{p.name}</h3>
-          {p.count > 1 && (
-            <span className="text-xs font-medium bg-green-100 text-green-800 px-2 py-0.5 rounded-sm">
-              x{p.count}
+    return (
+      <li
+        key={p.key}
+        className={`border rounded-sm overflow-hidden flex flex-col transition-opacity ${
+          outOfStock
+            ? "border-gray-300 opacity-60 grayscale"
+            : "border-green-600"
+        }`}
+      >
+        {/* Yuxarı hissə: alt-alta şəffaflaşan ad */}
+        <div
+          className={`relative p-3 flex flex-col items-center justify-center leading-tight select-none ${
+            outOfStock ? "bg-gray-400" : "bg-green-500"
+          }`}
+        >
+          {outOfStock && (
+            <span className="absolute top-2 right-2 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded-sm">
+              Stokda yoxdur
             </span>
           )}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <span
+              key={i}
+              className="text-white font-bold text-xl tracking-wide"
+              style={{ opacity: Math.max(0.15, 1 - i * 0.16) }}
+            >
+              {p.name}
+            </span>
+          ))}
         </div>
-        <p className="text-sm text-gray-700">Qiymət: ${p.price}</p>
-        <p className="text-sm text-gray-700">Stok: {p.totalStock}</p>
-      </div>
-    </li>
-  ))}
+
+        {/* Alt hissə: başlıq, qiymət və stok */}
+        <div className="p-3 bg-white flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-bold text-xl text-black">{p.name}</h3>
+            {p.count > 1 && (
+              <span className="text-xs font-medium bg-green-100 text-green-800 px-2 py-0.5 rounded-sm">
+                x{p.count}
+              </span>
+            )}
+          </div>
+          <p className="text-sm text-gray-700">Qiymət: ${p.price}</p>
+          <p
+            className={`text-sm font-medium ${
+              outOfStock ? "text-red-600" : "text-gray-700"
+            }`}
+          >
+            {outOfStock ? "Stok: Bitib" : `Stok: ${p.totalStock}`}
+          </p>
+        </div>
+      </li>
+    );
+  })}
 </ul>
     </div>
   );
