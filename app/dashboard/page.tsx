@@ -2,6 +2,8 @@ import { StatsCards } from "@/components/StatsCards";
 import { ProductList } from "@/components/ProductList";
 import { OrderForm } from "@/components/OrderForm";
 import { ActivityFeed } from "@/components/ActivityFeed";
+import { UserBar } from "@/components/UserBar";
+import { AdminOnly } from "@/components/AdminOnly";
 
 export default function DashboardPage() {
   return (
@@ -14,12 +16,12 @@ export default function DashboardPage() {
               Məhsullar, sifarişlər və fəaliyyət tarixçəsi
             </p>
           </div>
-          <span className="rounded-sm bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800">
-            Canlı
-          </span>
+          <UserBar />
         </header>
 
-        <StatsCards />
+        <AdminOnly>
+          <StatsCards />
+        </AdminOnly>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           <div className="lg:col-span-2 space-y-6">
@@ -28,7 +30,9 @@ export default function DashboardPage() {
 
           <aside className="space-y-6">
             <OrderForm />
-            <ActivityFeed />
+            <AdminOnly>
+              <ActivityFeed />
+            </AdminOnly>
           </aside>
         </div>
       </div>
