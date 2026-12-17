@@ -1,14 +1,22 @@
-'use client'
-import { useState } from 'react'
+"use client";
+
+import { useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import { fetcher } from "@/lib/fetcher";
 
 type Product = { id: number; name: string; price: number; stock: number };
 type Data = { items: Product[]; total: number };
+type GroupedProduct = {
+  key: string;
+  name: string;
+  price: number;
+  totalStock: number;
+  count: number;
+  ids: number[];
+};
 
 export function ProductList() {
   const [q, setQ] = useState("");
-  
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
@@ -16,12 +24,32 @@ export function ProductList() {
 
   const { mutate: globalMutate } = useSWRConfig();
   const { data, error, isLoading, mutate } = useSWR<Data>(
-    `/api/products?q=${encodeURIComponent(q)}`,
+    `/api/products?q=${encodeURIComponent(q)}&limit=50`,
     fetcher
   );
 
+  // Eyni adlı məhsulları bir kartda qruplaşdırırıq (böyük-kiçik hərf fərqi olmadan)
+  const groupedProducts: GroupedProduct[] = Object.values(
+    (data?.items ?? []).reduce<Record<string, GroupedProduct>>((acc, p) => {
+      const key = p.name.trim().toLowerCase();
+      if (!acc[key]) {
+        acc[key] = {
+          key,
+          name: p.name.trim(),
+          price: p.price,
+          totalStock: 0,
+          count: 0,
+          ids: [],
+        };
+      }
+      acc[key].totalStock += p.stock;
+      acc[key].count += 1;
+      acc[key].ids.push(p.id);
+      return acc;
+    }, {})
+  );
+
   async function add(e: React.FormEvent) {
-    globalMutate("/api/reports");
     e.preventDefault();
     setFormError("");
     const body = { name, price: Number(price), stock: Number(stock) };
@@ -48,6 +76,7 @@ export function ProductList() {
           revalidate: true,
         }
       );
+      globalMutate("/api/reports");
       setName("");
       setPrice("");
       setStock("");
@@ -57,26 +86,88 @@ export function ProductList() {
   }
 
   return (
-    <div >
-      <form onSubmit={add} className='items-center justify-center p-4 gap-2 rounded-sm mx-4 my-2'>
-        <input className='border border-gray-300 rounded-sm p-2' value={name} onChange={(e) => setName(e.target.value)} placeholder="Ad" />
-        <input className='border border-gray-300 rounded-sm p-2' value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Qiymət" />
-        <input className='border border-gray-300 rounded-sm p-2' value={stock} onChange={(e) => setStock(e.target.value)} placeholder="Stok" />
-        <button className='bg-green-400 text-white p-2 rounded-sm transition-all duration-300 hover:bg-green-600 hover:text-gray-100'>Əlavə et</button>
-        {formError && <p className='text-red-500'>{formError}</p>}
+    <div className="my-4">
+      <form
+        onSubmit={add}
+        className="flex flex-wrap items-center gap-2 p-4 border border-gray-300 rounded-sm my-3"
+      >
+        <input
+          className="border border-gray-300 rounded-sm p-2 flex-1 min-w-[140px]"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Ad (məs: Mouse)"
+        />
+        <input
+          type="number"
+          className="border border-gray-300 rounded-sm p-2 w-28"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder="Qiymət"
+        />
+        <input
+          type="number"
+          className="border border-gray-300 rounded-sm p-2 w-28"
+          value={stock}
+          onChange={(e) => setStock(e.target.value)}
+          placeholder="Stok"
+        />
+        <button className="bg-green-500 text-white px-4 py-2 rounded-sm transition-colors hover:bg-green-600">
+          Əlavə et
+        </button>
+        {formError && <p className="w-full text-red-500 text-sm">{formError}</p>}
       </form>
-      <h1 className='p-2'>Axtar</h1>
-      <input className='mb-2 border border-gray-300 rounded-sm p-2' value={q} onChange={(e) => setQ(e.target.value)} placeholder="Axtar..." />
-      {isLoading && <p>Yüklənir...</p>}
-      {error && <p>Xəta baş verdi</p>}
-      <ul className="flex flex-col gap-2">
-        {data?.items.map((p) => (
-          <li key={p.id} className="rounded-sm p-3 bg-green-400">
-            {p.name} - ${p.price} (stok: {p.stock})
-          </li>
+
+      <div className="flex items-center justify-between gap-3 my-3">
+        <input
+          className="border border-gray-300 rounded-sm p-2 flex-1 max-w-xs"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Məhsul axtar..."
+        />
+        {data && (
+          <p className="text-sm text-gray-600">
+            {groupedProducts.length} növ / cəmi {data.total} qeyd
+          </p>
+        )}
+      </div>
+
+      {isLoading && <p className="text-gray-500">Yüklənir...</p>}
+      {error && <p className="text-red-500">Xəta baş verdi</p>}
+
+<ul className="m-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ">
+  {groupedProducts.map((p) => (
+    <li
+      key={p.key}
+      className="border border-green-600 rounded-sm overflow-hidden flex flex-col"
+    >
+      {/* Yaşıl fonlu, alt-alta şəffaflaşan başlıq hissəsi */}
+      <div className="bg-green-500 p-3 flex flex-col items-center justify-center leading-tight select-none">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <span
+            key={i}
+            className="text-white font-bold text-xl tracking-wide"
+            style={{ opacity: Math.max(0.15, 1 - i * 0.16) }}
+          >
+            {p.name}
+          </span>
         ))}
-      </ul>
-      {data && <p>Cəmi: {data.total}</p>}
+      </div>
+
+      <div className="p-3 bg-white flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-bold text-xl text-black">{p.name}</h3>
+          {p.count > 1 && (
+            <span className="text-xs font-medium bg-green-100 text-green-800 px-2 py-0.5 rounded-sm">
+              x{p.count}
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-gray-700">Qiymət: ${p.price}</p>
+        <p className="text-sm text-gray-700">Stok: {p.totalStock}</p>
+      </div>
+    </li>
+  ))}
+</ul>
     </div>
   );
 }
